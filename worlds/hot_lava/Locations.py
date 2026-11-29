@@ -42,10 +42,15 @@ def build_locations():
             
             for star in course.stars:
                 name: str = world.name + " - " + course.name + " - " + star.name
-                if star.required_abilities is not None:
+                required_abilities: list[list[str]] | None
+                if star.override_course_abilities:
+                    required_abilities = star.required_abilities
+                elif star.required_abilities is None:
+                    required_abilities = course.required_abilities
+                elif course.required_abilities is None:
                     required_abilities = star.required_abilities
                 else:
-                    required_abilities = course.required_abilities
+                    required_abilities = course.required_abilities + star.required_abilities
                 location: HotLavaLocationInfo = HotLavaLocationInfo(star.id, name, course.course_type, star.star_type, required_abilities, world.name)
                 location_list.append(location)
         

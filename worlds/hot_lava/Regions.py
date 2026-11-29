@@ -6,6 +6,7 @@ from .Data import GameCourseInfo, GameStarInfo, game_world_dict
 from .Locations import HotLavaLocation, HotLavaLocationInfo, get_locations_info_for_course
 from .CourseType import CourseType
 from .StarType import StarType
+from .Options import get_enabled_world_names
 from BaseClasses import CollectionState, Entrance, LocationProgressType, MultiWorld, Region
 
 if TYPE_CHECKING:
@@ -13,13 +14,19 @@ if TYPE_CHECKING:
 
 def create_regions_for_all_worlds(world: HotLavaWorld, menu_region: Region) -> None:
     create_intro_regions(world, menu_region)
-    create_gym_class_regions(world, menu_region)
-    create_playground_regions(world, menu_region)
-    create_school_regions(world, menu_region)
-    create_wholesale_regions(world, menu_region)
-    create_master_class_regions(world, menu_region)
-    create_basement_regions(world, menu_region)
-    create_roccos_arcade_regions(world, menu_region)
+    
+    world_creators: dict[str, Callable[[HotLavaWorld, Region], None]] = {
+        "Gym Class": create_gym_class_regions,
+        "Playground": create_playground_regions,
+        "School": create_school_regions,
+        "Wholesale": create_wholesale_regions,
+        "Master Class": create_master_class_regions,
+        "Basement": create_basement_regions,
+        "Rocco's Arcade": create_roccos_arcade_regions,
+    }
+
+    for world_name in get_enabled_world_names(world):
+        world_creators[world_name](world, menu_region)
     
 def create_intro_regions(world: HotLavaWorld, menu_region: Region) -> None:
     world_name = "Intro"

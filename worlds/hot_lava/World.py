@@ -3,7 +3,7 @@ from typing import Any
 from .Regions import create_regions_for_all_worlds
 from .Items import HotLavaItem, create_all_items, get_all_items_table, standard_ability_items, special_ability_items, trial_items, character_items
 from .Locations import build_location_name_groups, get_location_name_to_id_for_all
-from .Options import HotLavaOptions
+from .Options import HotLavaOptions, resolve_start_and_goal_worlds
 from BaseClasses import CollectionState, Tutorial, ItemClassification, Region
 from ..AutoWorld import World
 from .Rules import set_rules
@@ -35,6 +35,12 @@ class HotLavaWorld(World):
     location_name_groups = build_location_name_groups()
     
     stars_per_world: dict[str, int] = {}
+
+    start_world: str  # Name of the world the player starts with, e.g. "Gym Class"
+    goal_world: str  # Name of the world the player completes to goal, e.g. "Master Class"
+
+    def generate_early(self) -> None:
+        self.start_world, self.goal_world = resolve_start_and_goal_worlds(self)
 
     def create_regions(self) -> None:
         # Add regions to the multiworld. One of them must use the origin_region_name as its name ("Menu" by default).
@@ -74,10 +80,13 @@ class HotLavaWorld(World):
         set_rules(self)
         
     def fill_slot_data(self) -> dict[str, Any]: 
-        return self.options.as_dict(
+        slot_data: dict[str, Any] = self.options.as_dict(
             "death_link"
         )
-        
+        slot_data["goal_world"] = self.goal_world
+
+        return slot_data
+
         # return self.options.as_dict(
         #     "world_unlock_logic", "force_field_logic", "enabled_worlds", "start_world", "last_world", "death_link"
         # )

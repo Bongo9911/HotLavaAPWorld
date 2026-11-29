@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import math
-import random
 from typing import TYPE_CHECKING, NamedTuple
 
 from BaseClasses import Item, ItemClassification
-from .Options import get_enabled_world_names, option_id_to_world_name
+from .Options import get_enabled_world_names
 from .Data import game_world_dict
 
 if TYPE_CHECKING:
@@ -38,7 +37,6 @@ class HotLavaForceFieldItemData(HotLavaItemData):
 
 filler_items: dict[str, HotLavaItemData] = {
     "XP Shard": HotLavaItemData(1, ItemClassification.filler),
-    "Star": HotLavaItemData(2, ItemClassification.progression_skip_balancing),
 }
 
 special_ability_items: dict[str, HotLavaItemData] = {
@@ -531,14 +529,7 @@ def create_all_items(world: HotLavaWorld):
     
     # if (world.options.world_unlock_logic.value == world.options.world_unlock_logic.option_world_item):
     world_unlocks_to_add: list[str] = enabled_worlds.copy()
-    # start_world_name: str = option_id_to_world_name[world.options.start_world.value]
-    start_world_name: str = "Gym Class"
-    
-    # if(start_world_name == "Random"):
-    #     start_world_name = random.choice(world_unlocks_to_add)
-    # elif start_world_name not in world_unlocks_to_add:
-    #     # TODO ERROR
-    #     pass
+    start_world_name: str = world.start_world
     
     world_unlocks_to_add.remove(start_world_name)
     
@@ -549,14 +540,6 @@ def create_all_items(world: HotLavaWorld):
         item = world.create_item(item_name)
         world.multiworld.itempool.append(item)
         total_items += 1
-            
-    # if (world.options.force_field_logic.value == world.options.force_field_logic.option_force_field_item):
-    #     force_fields = [key for key, value in force_field_items.items() if value.world_name in enabled_worlds]
-        
-    #     for force_field_name in force_fields:
-    #         item = world.create_item(force_field_name)
-    #         world.multiworld.itempool.append(item)
-    #         total_items += 1
             
     #TODO: Setting to enable/disable this
     total_items += create_items_from_dict(world, special_ability_items)
@@ -578,17 +561,26 @@ def create_all_items(world: HotLavaWorld):
         world.multiworld.itempool.append(item)
         total_items += 1
         
-    total_items += create_items_from_dict(world, character_items)
-            
-    junk = world.get_total_locations() - total_items  # calculate this based on player options
+    total_locations = world.get_total_locations()
+    
+    character_items_names = list(character_items.keys())
+    
+    while total_items < total_locations and len(character_items_names) > 0:
+        character_name = world.random.choice(character_items_names)
+        character_items_names.remove(character_name)
+        item = world.create_item(character_name)
+        world.multiworld.itempool.append(item)
+        total_items += 1
+                    
+    junk = total_locations - total_items  # calculate this based on player options
     
     trap_item_count = math.ceil(junk * (world.options.trap_fill_percentage / 100))
     junk -= trap_item_count
     
     trap_item_names = list(trap_items.keys())
     
-    while(trap_item_count > 0):
-        trap_item_name = random.choice(trap_item_names)
+    while (trap_item_count > 0):
+        trap_item_name = world.random.choice(trap_item_names)
         item = world.create_item(trap_item_name)
         world.multiworld.itempool.append(item)
         trap_item_count -= 1
@@ -596,17 +588,17 @@ def create_all_items(world: HotLavaWorld):
     accessory_items_names = list(accessory_items.keys())
     
     while junk > 0 and len(accessory_items_names) > 0:
-        accessory_item_name = random.choice(accessory_items_names)
+        accessory_item_name = world.random.choice(accessory_items_names)
         accessory_items_names.remove(accessory_item_name)
         item = world.create_item(accessory_item_name)
         world.multiworld.itempool.append(item)
         junk -= 1
         
-    if(junk > 0):
+    if (junk > 0):
         decal_items_names = list(decal_items.keys())
         
         while junk > 0 and len(decal_items_names) > 0:
-            decal_item_name = random.choice(decal_items_names)
+            decal_item_name = world.random.choice(decal_items_names)
             decal_items_names.remove(decal_item_name)
             item = world.create_item(decal_item_name)
             world.multiworld.itempool.append(item)

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import random
 from typing import Callable, Optional, TYPE_CHECKING, Union
 
 from BaseClasses import CollectionState, MultiWorld
@@ -15,7 +14,7 @@ from .Locations import HotLavaLocation, HotLavaLocationInfo, get_all_location_in
 from ..generic.Rules import add_rule, set_rule
 
 from .Options import HotLavaOptions, WorldSelect, get_enabled_world_names, option_id_to_world_name
-from .Data import GameWorldInfo, game_world_dict
+from .Data import GameWorldInfo, game_world_dict, roccos_arcade
 
 if TYPE_CHECKING:
     from .World import HotLavaWorld
@@ -69,8 +68,11 @@ def set_location_access_rules(world: HotLavaWorld):
                 any(evaluate_has_ability(state, ability, world.player) for ability in or_group)
                 for or_group in required_abilities
             ))
+            
+    enabled_worlds: list[str] = get_enabled_world_names(world)
 
-    set_rule(world.get_entrance("Rocco's Arcade - Arcade -> Rocco's Arcade - Arcade Rafters"),
+    if roccos_arcade.name in enabled_worlds:
+        set_rule(world.get_entrance("Rocco's Arcade - Arcade -> Rocco's Arcade - Arcade Rafters"),
                 lambda state: state.has_all(["Climb", "Swing"], world.player))
 
 def set_rules(world: HotLavaWorld):
@@ -81,7 +83,7 @@ def set_rules(world: HotLavaWorld):
     # last_world = option_id_to_world_name[world.options.last_world.value]
         
     # if first_world == "Random":
-    #     first_world = random.choice(enabled_worlds)
+    #     first_world = world.random.choice(enabled_worlds)
     #     unused_worlds.remove(first_world)
     # elif first_world in enabled_worlds:
     #     unused_worlds.remove(first_world)
@@ -90,7 +92,7 @@ def set_rules(world: HotLavaWorld):
     #     pass
         
     # if last_world == "Random":
-    #     last_world = random.choice(unused_worlds)
+    #     last_world = world.random.choice(unused_worlds)
     #     unused_worlds.remove(last_world)
     # elif last_world in unused_worlds:
     #     unused_worlds.remove(last_world)
@@ -101,7 +103,7 @@ def set_rules(world: HotLavaWorld):
     # world_order = "Random"
     
     # if world_order == "Random":
-    #     random.shuffle(unused_worlds)
+    #     world.random.shuffle(unused_worlds)
         
     # if world.options.world_unlock_logic.value == world.options.world_unlock_logic.option_star_items:
     #     stars_per_world: dict[str, int] = {}
@@ -147,7 +149,7 @@ def set_rules(world: HotLavaWorld):
     #TODO make this be a configurable option
     # goal_type = "last_world_all_courses"
     goal_type = "last_world_all_courses_trials"
-    last_world = "Master Class"
+    last_world = world.goal_world
     
     if (goal_type == "last_world_all_courses"):
         victory_locations = [loc.name for loc in get_locations_info_for_world(last_world) 

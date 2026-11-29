@@ -8,8 +8,10 @@ class GameStarInfo():
     id: int
     name: str
     star_type: StarType
-    # Overrides the list of required abilities for the course
+    # Additional required abilities for this star, required on top of the course's required abilities
     required_abilities: list[list[str]] | None = field(default=None)
+    # If True, required_abilities replaces the course's required abilities instead of adding to them
+    override_course_abilities: bool = field(default=False)
 
 @dataclass
 class GameCourseInfo():
@@ -51,7 +53,7 @@ gym_class = GameWorldInfo(
             GameStarInfo(100, "Complete the course", StarType.CourseComplete),
             GameStarInfo(101, "Complete in under 08:00", StarType.MinTime),
             GameStarInfo(102, "Complete in under 02:10", StarType.MinTime),
-            GameStarInfo(103, "Reach a speed of 9", StarType.Challenge, required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Surf", "Boost Jump"]]),
+            GameStarInfo(103, "Reach a speed of 9", StarType.Challenge, required_abilities=[["Surf", "Boost Jump"]]),
             GameStarInfo(104, "No Deaths", StarType.NoDeaths),
             GameStarInfo(105, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(106, "Buddy Mode", StarType.Buddy),
@@ -62,7 +64,7 @@ gym_class = GameWorldInfo(
             GameStarInfo(112, "Complete in under 01:00", StarType.MinTime),
             GameStarInfo(113, "Don't perform any swings", StarType.Challenge),
             GameStarInfo(114, "No Deaths", StarType.NoDeaths),
-            GameStarInfo(115, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Swing", "Special"], ["Trampolines"]]),
+            GameStarInfo(115, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Trampolines"]]),
             GameStarInfo(116, "Buddy Mode", StarType.Buddy),
         ], required_abilities=[["Swing", "Special"]]), # Has Swing or a special ability
         GameCourseInfo("Livin' on the Ledge", CourseType.Standard, [
@@ -100,7 +102,7 @@ gym_class = GameWorldInfo(
             GameStarInfo(154, "Tag your sister", StarType.Challenge),
             GameStarInfo(155, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(156, "Wild Buddy Chase", StarType.BuddyChase),
-        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Surf"]]),
+        ]),
         GameCourseInfo("Pogo Trial", CourseType.Pogo, [
             GameStarInfo(160, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
         ]),
@@ -112,7 +114,7 @@ gym_class = GameWorldInfo(
         ]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(163, "Complete the course", StarType.TrialComplete),
-        ]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Surf"]]),
     ],
     connections= [
         GameWorldConnection("Spawn", "Office Hallway", ["Gym/Office Hallway"], ["Trampoline Trouble"]),
@@ -161,7 +163,7 @@ playground = GameWorldInfo(
             GameStarInfo(224, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(225, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(226, "Buddy Mode", StarType.Buddy),
-        ], required_abilities=[["Crouch"]]),
+        ], required_abilities=[["Crouch"], ["Trampolines"]]),
         GameCourseInfo("Back to Class", CourseType.Standard, [
             GameStarInfo(230, "Complete the course", StarType.CourseComplete),
             GameStarInfo(231, "Complete in under 06:00", StarType.MinTime),
@@ -179,7 +181,7 @@ playground = GameWorldInfo(
             GameStarInfo(244, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(245, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(246, "Buddy Mode", StarType.Buddy),
-        ], required_abilities=[["Swing"]]),
+        ], required_abilities=[["Swing"], ["Trampolines"]]),
         GameCourseInfo("Chase the Big Kid", CourseType.Standard, [
             GameStarInfo(250, "Complete the course", StarType.CourseComplete),
             GameStarInfo(251, "Complete in under 01:15", StarType.MinTime),
@@ -187,7 +189,7 @@ playground = GameWorldInfo(
             GameStarInfo(253, "Tag your sister", StarType.Challenge),
             GameStarInfo(254, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(255, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(256, "Chase Buddy", StarType.BuddyChase, required_abilities=[["Swing"]]),
+            GameStarInfo(256, "Chase Buddy", StarType.BuddyChase, required_abilities=[["Swing"]], override_course_abilities=True),
         ]),
         GameCourseInfo("Pogo Trial 1", CourseType.Pogo, [
             GameStarInfo(260, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
@@ -209,7 +211,7 @@ playground = GameWorldInfo(
         ], required_abilities=[["Swing"]]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(266, "Complete the course", StarType.TrialComplete),
-        ], required_abilities=[["Swing"], ["Crouch"]]),
+        ], required_abilities=[["Swing"], ["Crouch"], ["Trampolines"]]),
     ],
     connections= [
         GameWorldConnection("Spawn", "Basketball Courts", ["Spawn/Basketball Courts"], ["Recess"]),
@@ -234,13 +236,13 @@ school = GameWorldInfo(
             GameStarInfo(304, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(305, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(306, "Buddy Mode", StarType.Buddy),
-        ], required_abilities=[["Climb"], ["Swing"]]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Trampolines"]]),
         GameCourseInfo("Middle School Mischief", CourseType.Standard, [
             GameStarInfo(310, "Complete the course", StarType.CourseComplete),
             GameStarInfo(311, "Complete in under 11:00", StarType.MinTime),
             GameStarInfo(312, "Complete in under 03:00", StarType.MinTime),
             GameStarInfo(313, "No Deaths", StarType.NoDeaths),
-            GameStarInfo(314, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Climb"], ["Swing"], ["Crouch"], ["Wall Jump"], ["Surf", "Double Jump"]]),
+            GameStarInfo(314, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Surf", "Double Jump"]]),
             GameStarInfo(315, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(316, "Buddy Mode", StarType.Buddy),
         ], required_abilities=[["Climb"], ["Swing"], ["Crouch"], ["Wall Jump"], ["Wind Tunnels"]]),
@@ -249,7 +251,7 @@ school = GameWorldInfo(
             GameStarInfo(321, "Complete in under 10:00", StarType.MinTime),
             GameStarInfo(322, "Complete in under 03:30", StarType.MinTime),
             GameStarInfo(323, "No Deaths", StarType.NoDeaths),
-            GameStarInfo(324, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Climb"], ["Special"]]),
+            GameStarInfo(324, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Special"]]),
             GameStarInfo(325, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(326, "Buddy Mode", StarType.Buddy),
         ], required_abilities=[["Climb"], ["Swing"]]),
@@ -278,7 +280,7 @@ school = GameWorldInfo(
             GameStarInfo(353, "Tag your sister", StarType.Challenge),
             GameStarInfo(354, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(355, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(356, "Chase The Escaped Dog", StarType.BuddyChase, required_abilities=[["Surf"], ["Swing"], ["Wall Jump"]]),
+            GameStarInfo(356, "Chase The Escaped Dog", StarType.BuddyChase, required_abilities=[["Surf"], ["Swing"], ["Wall Jump"]], override_course_abilities=True),
         ], required_abilities=[["Surf"], ["Swing"]]),
         GameCourseInfo("Pogo Trial 1", CourseType.Pogo, [
             GameStarInfo(360, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
@@ -300,7 +302,7 @@ school = GameWorldInfo(
         ], required_abilities=[["Surf"], ["Swing"]]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(366, "Complete the course", StarType.TrialComplete),
-        ], required_abilities=[["Climb"], ["Swing"], ["Crouch"], ["Wall Jump"], ["Surf"]]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Trampolines"], ["Crouch"], ["Wall Jump"], ["Surf"], ["Wind Tunnels"]]),
     ],
     connections= [
         GameWorldConnection("Atrium", "Teacher's Lounge", ["English Hallway/Teacher's Lounge Hallway"], ["ABCs and 123s"]),
@@ -341,7 +343,7 @@ wholesale = GameWorldInfo(
             GameStarInfo(401, "Complete in under 10:00", StarType.MinTime),
             GameStarInfo(402, "Complete in under 03:00", StarType.MinTime),
             GameStarInfo(403, "No Deaths", StarType.NoDeaths),
-            GameStarInfo(404, "Grab the golden pin", StarType.GoldenPin),
+            GameStarInfo(404, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Special"]]),
             GameStarInfo(405, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(406, "Buddy Mode", StarType.Buddy),
         ], required_abilities=[["Wall Jump"], ["Climb"]]),
@@ -359,7 +361,7 @@ wholesale = GameWorldInfo(
             GameStarInfo(421, "Complete in under 08:00", StarType.MinTime),
             GameStarInfo(422, "Complete in under 03:30", StarType.MinTime),
             GameStarInfo(423, "No Deaths", StarType.NoDeaths),
-            GameStarInfo(424, "Grab the golden pin", StarType.GoldenPin),
+            GameStarInfo(424, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Trampolines"]]),
             GameStarInfo(425, "Find the hidden G.A.T. comic", StarType.Comic),
             GameStarInfo(426, "Buddy Mode", StarType.Buddy),
         ], required_abilities=[["Crouch"], ["Swing"], ["Wall Jump"]]),
@@ -388,7 +390,7 @@ wholesale = GameWorldInfo(
             GameStarInfo(453, "Tag your sister", StarType.Challenge),
             GameStarInfo(454, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(455, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(456, "Chase the Runaway Dog", StarType.BuddyChase, required_abilities=[["Wall Jump"]]),
+            GameStarInfo(456, "Chase the Runaway Dog", StarType.BuddyChase, required_abilities=[["Wall Jump"]], override_course_abilities=True),
         ]),
         GameCourseInfo("Pogo Trial 1", CourseType.Pogo, [
             GameStarInfo(460, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
@@ -410,7 +412,7 @@ wholesale = GameWorldInfo(
         ], required_abilities=[["Wall Jump"]]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(466, "Complete the course", StarType.TrialComplete),
-        ]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Crouch"]]),
     ],
     connections= [
         GameWorldConnection("Employee Hallway", "Breakroom", ["Employee Hallway/Breakroom"], ["To the Top", "Duct and Cover", "Meat Market"]),
@@ -494,7 +496,7 @@ master_class = GameWorldInfo(
         ]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(563, "Complete the course", StarType.TrialComplete),
-        ]),
+        ], required_abilities=[["Swing"], ["Wall Jump"], ["Special"], ["Surf"], ["Wind Tunnels"]]),
     ]
 )
 
@@ -509,7 +511,7 @@ basement = GameWorldInfo(
             GameStarInfo(603, "No Deaths", StarType.NoDeaths),
             GameStarInfo(604, "Grab the golden pin", StarType.GoldenPin, required_abilities=[["Surf"]]),
             GameStarInfo(605, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(606, "Buddy Mode", StarType.Buddy),
+            GameStarInfo(606, "Teddy Mode", StarType.Buddy),
         ], required_abilities=[["Wall Jump"], ["Climb"], ["Swing"]]),
         GameCourseInfo("Lights Out", CourseType.Standard, [
             GameStarInfo(610, "Complete the course", StarType.CourseComplete),
@@ -518,7 +520,7 @@ basement = GameWorldInfo(
             GameStarInfo(613, "No Deaths", StarType.NoDeaths),
             GameStarInfo(614, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(615, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(616, "Buddy Mode", StarType.Buddy),
+            GameStarInfo(616, "Teddy Mode", StarType.Buddy),
         ], required_abilities=[["Wall Jump"], ["Swing"], ["Surf"]]),
         GameCourseInfo("Temple Sprint", CourseType.Standard, [
             GameStarInfo(620, "Complete the course", StarType.CourseComplete),
@@ -527,7 +529,7 @@ basement = GameWorldInfo(
             GameStarInfo(623, "No Deaths", StarType.NoDeaths),
             GameStarInfo(624, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(625, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(626, "Buddy Mode", StarType.Buddy),
+            GameStarInfo(626, "Teddy Mode", StarType.Buddy),
         ], required_abilities=[["Climb"], ["Swing"], ["Surf"]]),
         GameCourseInfo("Fancy Footwork", CourseType.Standard, [
             GameStarInfo(630, "Complete the course", StarType.CourseComplete),
@@ -536,7 +538,7 @@ basement = GameWorldInfo(
             GameStarInfo(633, "No Deaths", StarType.NoDeaths),
             GameStarInfo(634, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(635, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(636, "Buddy Mode", StarType.Buddy),
+            GameStarInfo(636, "Teddy Mode", StarType.Buddy),
         ], required_abilities=[["Wall Jump"], ["Swing"], ["Surf"]]),
         GameCourseInfo("Minecart Carnage", CourseType.Standard, [
             GameStarInfo(640, "Complete the course", StarType.CourseComplete),
@@ -545,7 +547,7 @@ basement = GameWorldInfo(
             GameStarInfo(643, "No Deaths", StarType.NoDeaths),
             GameStarInfo(644, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(645, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(646, "Buddy Mode", StarType.Buddy),
+            GameStarInfo(646, "Teddy Mode", StarType.Buddy),
         ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Crouch"], ["Surf"], ["Wind Tunnels"]]),
         GameCourseInfo("Chase The Meaning", CourseType.Standard, [
             GameStarInfo(650, "Complete the course", StarType.CourseComplete),
@@ -554,7 +556,7 @@ basement = GameWorldInfo(
             GameStarInfo(653, "Tag your sister", StarType.Challenge),
             GameStarInfo(654, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(655, "Find the hidden G.A.T. comic", StarType.Comic),
-            GameStarInfo(656, "Wild Teddy Chase", StarType.BuddyChase, required_abilities=[["Wall Jump"]]),
+            GameStarInfo(656, "Wild Teddy Chase", StarType.BuddyChase, required_abilities=[["Wall Jump"]], override_course_abilities=True),
         ], required_abilities=[["Climb"], ["Swing"]]),
         GameCourseInfo("Pogo Trial", CourseType.Pogo, [
             GameStarInfo(660, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
@@ -567,7 +569,7 @@ basement = GameWorldInfo(
         ]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(663, "Complete the course", StarType.TrialComplete),
-        ]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Crouch"], ["Surf"], ["Wind Tunnels"]]),
     ],
     connections= [
         GameWorldConnection("Foyer", "Living Room", ["Foyer/Living Room"], ["Lights Out"]),
@@ -641,7 +643,7 @@ roccos_arcade = GameWorldInfo(
             GameStarInfo(753, "Tag your sister", StarType.Challenge),
             GameStarInfo(754, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(755, "Find the Mini Rocco", StarType.Comic),
-            GameStarInfo(756, "Where's Buddy?", StarType.BuddyChase, required_abilities=[["Climb"], ["Swing"], ["Crouch"]]),
+            GameStarInfo(756, "Where's Buddy?", StarType.BuddyChase, required_abilities=[["Climb"], ["Swing"], ["Crouch"]], override_course_abilities=True),
         ], required_abilities=[["Wall Jump"], ["Swing"]]),
         GameCourseInfo("Pogo Trial 1", CourseType.Pogo, [
             GameStarInfo(760, "Find all the checkpoints using the Pogo Stick", StarType.TrialComplete),
@@ -660,7 +662,7 @@ roccos_arcade = GameWorldInfo(
         ]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(765, "Complete the course", StarType.TrialComplete),
-        ]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Crouch"]]),
     ],
     buddy_hub_region="Arcade Rafters"
 )

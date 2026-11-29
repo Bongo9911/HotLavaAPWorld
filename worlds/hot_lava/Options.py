@@ -1,64 +1,46 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
-from Options import DefaultOnToggle, PerGameCommonOptions, TextChoice, Toggle, Range, Choice, OptionSet, DeathLink
+from typing import Final, TYPE_CHECKING
+from Options import OptionError, DefaultOnToggle, PerGameCommonOptions, TextChoice, Toggle, Range, Choice, OptionList, DeathLink
 from .Data import game_world_dict
 
 if TYPE_CHECKING:
     from .World import HotLavaWorld
-
-class WorldUnlockLogic(Choice):
+    
+all_worlds: Final[tuple[str, ...]] = (
+    "gym_class",
+    "playground",
+    "school",
+    "wholesale",
+    "master_class",
+    "basement",
+    "roccos_arcade",
+)
+    
+default_worlds: Final[tuple[str, ...]] = (
+    "gym_class",
+    "playground",
+    "school",
+    "wholesale",
+    "master_class",
+    "basement",
+    "roccos_arcade",
+)
+    
+class EnabledWorlds(OptionList):
     """
-    How additional worlds will be unlocked in-game
-    """
+    The list of worlds that are enabled for checks in-game.
+    Your Start World and Goal World are always enabled, so at least 2 worlds will be enabled.
     
-    display_name = "World Unlock Logic"
-    
-    option_star_items = 0
-    option_world_item = 1
-    
-    default = option_world_item
-    
-class ForceFieldLogic(Choice):
-    """
-    How force fields will be deactivated in-game
-    """
-    
-    display_name = "Force Field Logic"
-    
-    option_vanilla = 0
-    option_force_field_item = 1
-    option_disabled = 2
-    
-    default = option_disabled
-    
-class EnabledWorlds(OptionSet):
-    """
-    The list of worlds that are enabled for checks in-game
+    Valid options: gym_class, playground, school, wholesale, master_class, basement, roccos_arcade
     """
     
     display_name = "Enabled Worlds"
+    valid_keys = all_worlds
+    default = default_worlds
     
-    valid_keys = {
-        "gym_class",
-        "playground",
-        "school",
-        "wholesale",
-        "master_class",
-        "basement",
-        "roccos_arcade",
-    }
-    
-    default = {
-        "gym_class",
-        "playground",
-        "school",
-        "wholesale",
-        "master_class",
-        "basement",
-        "roccos_arcade",
-    }
+    value: list[str]
     
 class WorldSelect(Choice):
     """
@@ -76,22 +58,26 @@ class WorldSelect(Choice):
     
 class StartWorld(WorldSelect):
     """
-    The world that you will have unlocked at the start
+    The world that you will have unlocked at the start. Must be different from Goal World.
+    If this world is not in your list of enabled worlds, it will automatically be added.
+    random_world picks one of your enabled worlds.
     """
     
     display_name = "Start World"
     
-    default = 1
+    default = WorldSelect.option_gym_class
     
-class LastWorld(WorldSelect):
+class GoalWorld(WorldSelect):
     """
-    The last world you will unlock or the world you will be required to complete to complete your game
+    The world you must complete to finish your game. Must be different from Start World.
+    If this world is not in your list of enabled worlds, it will automatically be added.
+    random_world picks one of your enabled worlds.
     """
-    
-    display_name = "Last World"
-    
-    default = 5
-    
+
+    display_name = "Goal World"
+
+    default = WorldSelect.option_master_class
+
 class EnableTimeStars(Toggle):
     """
     Whether stars for completing a course within a certain amount of time will be enabled as checks
@@ -156,7 +142,7 @@ class EnableBuddyChaseStars(DefaultOnToggle):
     """
     Whether stars for completing chase courses with Buddy will be enabled as checks
     """
-    display_name = "Enable Buddy Stars"
+    display_name = "Enable Buddy Chase Stars"
     
 class TrapFillPercentage(Range):
     """
@@ -169,11 +155,9 @@ class TrapFillPercentage(Range):
 
 @dataclass
 class HotLavaOptions(PerGameCommonOptions):
-    # world_unlock_logic: WorldUnlockLogic
-    # force_field_logic: ForceFieldLogic
-    # enabled_worlds: EnabledWorlds
-    # start_world: StartWorld
-    # last_world: LastWorld
+    enabled_worlds: EnabledWorlds
+    start_world: StartWorld
+    goal_world: GoalWorld
     
     enable_time_stars: EnableTimeStars
     enable_no_deaths_stars: EnableNoDeathsStars
@@ -203,11 +187,56 @@ option_id_to_world_name: dict[int, str] = {
 }
 
 def get_enabled_world_names(world: HotLavaWorld) -> list[str]:
-    # enabled_worlds: list[str] = []
+    enabled_worlds: list[str] = []
+    unique_worlds = list(dict.fromkeys(world.options.enabled_worlds.value))
     
-    # for camel_case_name in world.options.enabled_worlds.value:
-    #     game_world_name = next((key for key, value in game_world_dict.items() if value.camel_case_name == camel_case_name), None)
-    #     enabled_worlds.append(game_world_name)
-        
-    # return enabled_worlds
-    return ["Gym Class", "Playground", "School", "Wholesale", "Master Class", "Basement", "Rocco's Arcade"]
+    for camel_case_name in unique_worlds:
+        game_world_name = next((key for key, value in game_world_dict.items() if value.camel_case_name == camel_case_name), None)
+        enabled_worlds.append(game_world_name)
+
+    return enabled_worlds
+
+def get_world_name(world_key: str) -> str:
+    """Converts an option key (e.g. "master_class") to its game world name (e.g. "Master Class")"""
+    return next(key for key, value in game_world_dict.items() if value.camel_case_name == world_key)
+
+def resolve_world_option(world: HotLavaWorld, option: WorldSelect, exclude: str | None = None) -> str:
+    """
+    Resolves random_world to a concrete world (never `exclude`) and adds the world to enabled worlds.
+    Returns the option key, e.g. "master_class".
+    """
+    enabled_keys = world.options.enabled_worlds.value
+
+    if option.value == WorldSelect.option_random_world:
+        # pick from the enabled worlds, or from every world if no other world is enabled
+        candidates = [key for key in dict.fromkeys(enabled_keys) if key != exclude] or [key for key in all_worlds if key != exclude]
+        option.value = option.options[world.random.choice(candidates)]
+
+    world_key = option.current_key
+    if world_key not in enabled_keys:
+        enabled_keys.append(world_key)
+
+    return world_key
+
+def resolve_start_and_goal_worlds(world: HotLavaWorld) -> tuple[str, str]:
+    """
+    Resolves the start and goal worlds so that they are different and both enabled,
+    which also guarantees at least 2 enabled worlds.
+    Returns the game world names (start, goal), e.g. ("Gym Class", "Master Class").
+    """
+    start_option = world.options.start_world
+    goal_option = world.options.goal_world
+
+    if start_option.value != WorldSelect.option_random_world and start_option.value == goal_option.value:
+        raise OptionError(f"Hot Lava: Player {world.player_name} has the same Start World and Goal World "
+                          f"({start_option.current_key}). They must be different.")
+
+    # resolve a fixed choice before a random one, so the random pick can avoid it
+    if start_option.value == WorldSelect.option_random_world and goal_option.value != WorldSelect.option_random_world:
+        goal_key = resolve_world_option(world, goal_option)
+        start_key = resolve_world_option(world, start_option, exclude=goal_key)
+    else:
+        start_key = resolve_world_option(world, start_option)
+        goal_key = resolve_world_option(world, goal_option, exclude=start_key)
+
+    return get_world_name(start_key), get_world_name(goal_key)
