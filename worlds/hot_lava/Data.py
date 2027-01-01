@@ -57,7 +57,7 @@ gym_class = GameWorldInfo(
             GameStarInfo(104, "No Deaths", StarType.NoDeaths),
             GameStarInfo(105, "Grab the golden pin", StarType.GoldenPin),
             GameStarInfo(106, "Buddy Mode", StarType.Buddy),
-        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"]]), # Has Climb, Swing, and Wall Jump
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Trampolines"]]), # Has Climb, Swing, and Wall Jump
         GameCourseInfo("Trampoline Trouble", CourseType.Standard, [
             GameStarInfo(110, "Complete the course", StarType.CourseComplete),
             GameStarInfo(111, "Complete in under 02:30", StarType.MinTime),
@@ -114,7 +114,7 @@ gym_class = GameWorldInfo(
         ]),
         GameCourseInfo("All Course Marathon", CourseType.AllCourseMarathon, [
             GameStarInfo(163, "Complete the course", StarType.TrialComplete),
-        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Surf"]]),
+        ], required_abilities=[["Climb"], ["Swing"], ["Wall Jump"], ["Trampolines"], ["Surf"]]),
     ],
     connections= [
         GameWorldConnection("Spawn", "Office Hallway", ["Gym/Office Hallway"], ["Trampoline Trouble"]),

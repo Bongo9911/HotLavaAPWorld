@@ -144,6 +144,16 @@ class EnableBuddyChaseStars(DefaultOnToggle):
     """
     display_name = "Enable Buddy Chase Stars"
     
+class DeathLinkAmnesty(Range):
+    """
+    How many deaths it takes to send a DeathLink. Only used when DeathLink is enabled.
+    1 sends a DeathLink on every death.
+    """
+    display_name = "DeathLink Amnesty"
+    range_start = 1
+    range_end = 50
+    default = 5
+
 class TrapFillPercentage(Range):
     """
     The percentage of filler items in the pool to replace with traps
@@ -172,6 +182,7 @@ class HotLavaOptions(PerGameCommonOptions):
     enable_buddy_chase_stars: EnableBuddyChaseStars
     
     death_link: DeathLink
+    death_link_amnesty: DeathLinkAmnesty
     trap_fill_percentage: TrapFillPercentage
     
     

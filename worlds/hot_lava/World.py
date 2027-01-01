@@ -81,7 +81,20 @@ class HotLavaWorld(World):
         
     def fill_slot_data(self) -> dict[str, Any]: 
         slot_data: dict[str, Any] = self.options.as_dict(
-            "death_link"
+            "death_link",
+            "death_link_amnesty",
+            "enabled_worlds",
+            "enable_time_stars",
+            "enable_no_deaths_stars",
+            "enable_collectible_stars",
+            "enable_challenge_stars",
+            "enable_pogo_stars",
+            "enable_tiny_toy_stars",
+            "enable_jetpack_stars",
+            "enable_chase_the_grade_stars",
+            "enable_all_course_stars",
+            "enable_buddy_stars",
+            "enable_buddy_chase_stars",
         )
         slot_data["goal_world"] = self.goal_world
 
